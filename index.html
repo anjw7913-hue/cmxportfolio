@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UX Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Serif+Display:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0d0f;
+      --surface: #141417;
+      --card: #1a1a1f;
+      --border: #2a2a32;
+      --accent: #3182f6;
+      --accent2: #1b64da;
+      --text: #e8e8ee;
+      --muted: #7a7a8a;
+      --tag-bg: rgba(49, 130, 246, 0.10);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ── GRID LINES ── */
+    .grid-lines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 80px 60px 60px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .label {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .label::before {
+      content: '';
+      display: inline-block;
+      width: 24px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(42px, 6vw, 80px);
+      line-height: 1.05;
+      color: var(--text);
+      font-weight: 400;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .header-desc {
+      max-width: 360px;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.8;
+      border-left: 2px solid var(--border);
+      padding-left: 24px;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    /* ── SECTION TITLES ── */
+    .section-wrap {
+      position: relative;
+      z-index: 10;
+      padding: 80px 60px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 48px;
+    }
+
+    .section-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+    }
+
+    .section-title {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.04em;
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── CARDS GRID ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.3s ease, background 0.3s ease;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(49, 130, 246, 0.05) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(49, 130, 246, 0.4);
+      background: #1e1e24;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-index {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.4;
+      transition: color 0.3s ease;
+    }
+
+    .card:hover .card-title {
+      color: var(--accent);
+    }
+
+    .card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+    }
+
+    .tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      background: var(--tag-bg);
+      border: 1px solid rgba(49, 130, 246, 0.20);
+      padding: 4px 10px;
+      border-radius: 2px;
+      text-transform: uppercase;
+    }
+
+    .arrow-icon {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      color: var(--muted);
+    }
+
+    .card:hover .arrow-icon {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translate(2px, -2px);
+    }
+
+    .arrow-icon svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* ── DIVIDER ── */
+    .section-divider {
+      position: relative;
+      z-index: 10;
+      margin: 0 60px;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 10;
+      padding: 40px 60px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    footer .mono {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    footer .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.6); }
+    }
+
+    /* ── ENTRANCE ANIMATION ── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeUp 0.7s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card { animation: fadeUp 0.5s ease forwards; opacity: 0; }
+    .card:nth-child(1) { animation-delay: 0.05s; }
+    .card:nth-child(2) { animation-delay: 0.1s; }
+    .card:nth-child(3) { animation-delay: 0.15s; }
+    .card:nth-child(4) { animation-delay: 0.2s; }
+    .card:nth-child(5) { animation-delay: 0.25s; }
+
+    @media (max-width: 768px) {
+      header, .section-wrap, footer, .section-divider { padding-left: 24px; padding-right: 24px; }
+      header { flex-direction: column; align-items: flex-start; padding-top: 48px; }
+      .section-divider { margin-left: 24px; margin-right: 24px; }
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="grid-lines"></div>
+
+<!-- HEADER -->
+<header class="fade-up">
+  <div class="header-left">
+    <p class="label">UI/UX Planning</p>
+    <h1>Work<br><em>Portfolio</em></h1>
+  </div>
+  <p class="header-desc">
+    현장 중심의 UX 개선과 기능 기획을 담은 디자인 포트폴리오입니다.
+    각 프로젝트 카드를 클릭하면 Figma 원본을 확인할 수 있습니다.
+  </p>
+</header>
+
+<!-- SECTION 01 -->
+<div class="section-wrap">
+  <div class="section-header fade-up" style="animation-delay:0.15s">
+    <span class="section-num">01</span>
+    <h2 class="section-title">부산 롯데타워 현장</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="cards-grid">
+    <a class="card" href="https://www.figma.com/design/9GwZX6ZJF6ivrMtgsVp9Bz/%EB%B6%80%EC%82%B0-%EB%A1%AF%EB%8D%B0-%EC%BD%98%ED%81%AC%EB%A6%AC%ED%8A%B8-%EC%8B%9C%ED%97%98%EC%9D%BC%EC%A7%80-%EB%A6%AC%EB%89%B4%EC%96%BC?node-id=0-1&t=1R58UB5Frpqh1Ums-1" target="_blank" rel="noopener">
+      <span class="card-index">— 01</span>
+      <p class="card-title">콘크리트 시험일지 리뉴얼</p>
+      <div class="card-bottom">
+        <span class="tag">Figma</span>
+        <div class="arrow-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 12L12 2M12 2H5M12 2v7"/>
+          </svg>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" href="https://www.figma.com/design/eXDEwkyadsWso63nmqp8Xp/%EB%B6%80%EC%82%B0%EB%A1%AF%EB%8D%B0%ED%83%80%EC%9B%8C-%EA%B2%B0%EC%9E%AC%EC%84%A0-%EA%B0%9C%EC%84%A0?node-id=0-1&t=NFNplDNT3jIe7nAT-1" target="_blank" rel="noopener">
+      <span class="card-index">— 02</span>
+      <p class="card-title">결재선 개선</p>
+      <div class="card-bottom">
+        <span class="tag">Figma</span>
+        <div class="arrow-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 12L12 2M12 2H5M12 2v7"/>
+          </svg>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" href="https://www.figma.com/design/gE7gwB0MLZayiACAtwcdYG/%EB%B6%80%EC%82%B0-%EB%A1%AF%EB%8D%B0%ED%83%80%EC%9B%8C-%EB%A0%88%EB%AF%B8%EC%BD%98-%EC%8B%9C%EA%B3%B5%ED%92%88%EC%A7%88%EA%B4%80%EB%A6%AC-%EC%A0%90%EA%B2%B8%ED%91%9C?node-id=0-1&t=6WE1C5OCNM0Era48-1" target="_blank" rel="noopener">
+      <span class="card-index">— 03</span>
+      <p class="card-title">시공품질관리 점검표</p>
+      <div class="card-bottom">
+        <span class="tag">Figma</span>
+        <div class="arrow-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 12L12 2M12 2H5M12 2v7"/>
+          </svg>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" href="https://www.figma.com/design/1rF6Jb1MGexig3OsMOmMsL/%EB%A1%AF%EB%8D%B0-%EC%8B%9C%EA%B3%B5-%EA%B3%84%ED%9A%8D%EC%84%9C-%EA%B2%80%ED%86%A0-%EC%8A%B9%EC%9D%B8-%EC%9A%94%EC%B2%AD%EC%84%9C?node-id=0-1&t=ra3fD7SAZ8YCWdfS-1" target="_blank" rel="noopener">
+      <span class="card-index">— 04</span>
+      <p class="card-title">시공 계획서 검토 승인 요청서</p>
+      <div class="card-bottom">
+        <span class="tag">Figma</span>
+        <div class="arrow-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 12L12 2M12 2H5M12 2v7"/>
+          </svg>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" href="https://www.figma.com/design/YRIJPK5ybD9Svl0E9AKXPb/%EB%A1%AF%EB%8D%B0-%EB%B6%80%EC%82%B0%EB%A1%AF%EB%8D%B0%ED%83%80%EC%9B%8C-%EC%9A%94%EC%B2%AD%EC%82%AC%ED%95%AD?node-id=0-1&t=pzGDw09bNoxJCmWf-1" target="_blank" rel="noopener">
+      <span class="card-index">— 05</span>
+      <p class="card-title">요청사항</p>
+      <div class="card-bottom">
+        <span class="tag">Figma</span>
+        <div class="arrow-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 12L12 2M12 2H5M12 2v7"/>
+          </svg>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- SECTION 02 -->
+<div class="section-wrap">
+  <div class="section-header fade-up">
+    <span class="section-num">02</span>
+    <h2 class="section-title">기능 추가 및 개선</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="cards-grid">
+    <a class="card" href="https://www.figma.com/design/56t0iq7OEG2n1ZIFJNzikI/%EB%8F%99%EC%98%81%EC%83%81-%EC%BA%A1%EC%85%98-%EB%A6%AC%EB%89%B4%EC%96%BC?node-id=0-1&t=0LYgj46bdkasFL2I-1" target="_blank" rel="noopener">
+      <span class="card-index">— 01</span>
+      <p class="card-title">동영상 캡션 리뉴얼</p>
+      <div class="card-bottom">
+        <span class="tag">Figma</span>
+        <div class="arrow-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 12L12 2M12 2H5M12 2v7"/>
+          </svg>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" href="https://www.figma.com/design/c0h1Z1Nli9eEm7BDyLhaur/%EC%BD%98%EC%97%85-%EC%83%81%EC%9A%A9%EA%B5%AC-%EC%B2%A0%EA%B7%BC--%EC%B2%A0%EA%B3%A8-%EB%A6%AC%EC%8A%A4%ED%8A%B8--%EA%B8%B0%ED%9A%8D?node-id=0-1&t=3VmtyGU34Iip7vx4-1" target="_blank" rel="noopener">
+      <span class="card-index">— 02</span>
+      <p class="card-title">콘업 상용구 개선</p>
+      <div class="card-bottom">
+        <span class="tag">Figma</span>
+        <div class="arrow-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 12L12 2M12 2H5M12 2v7"/>
+          </svg>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" href="https://www.figma.com/design/lv0zMcjA7LO9KVIn80cQni/%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C?node-id=0-1&t=Z8L6CWZnYGfufSCL-1" target="_blank" rel="noopener">
+      <span class="card-index">— 03</span>
+      <p class="card-title">대시보드</p>
+      <div class="card-bottom">
+        <span class="tag">Figma</span>
+        <div class="arrow-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 12L12 2M12 2H5M12 2v7"/>
+          </svg>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" href="https://www.figma.com/design/pYC4lco4wz7lhughzwzL3Z/%ED%8E%80%EC%B9%98-%EA%B5%AC%EB%8F%85%ED%8E%98%EC%9D%B4%EC%A7%80-%EA%B8%B0%ED%9A%8D?node-id=0-1&t=rSWgsO1kiKU3cTZX-1" target="_blank" rel="noopener">
+      <span class="card-index">— 04</span>
+      <p class="card-title">펀치리스트 구독결제 화면</p>
+      <div class="card-bottom">
+        <span class="tag">Figma</span>
+        <div class="arrow-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 12L12 2M12 2H5M12 2v7"/>
+          </svg>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" href="https://www.figma.com/design/z3b5cCOYpR84zlhxIomGKk/%EB%A6%AC%ED%8F%AC%ED%8A%B8-%EC%84%9C%EC%8B%9D-%EA%B0%9C%EC%84%A0-%EA%B8%B0%ED%9A%8D?node-id=0-1&t=5Qu6k2L7BfCvlb8D-1" target="_blank" rel="noopener">
+      <span class="card-index">— 05</span>
+      <p class="card-title">리포트 서식 개선 기획</p>
+      <div class="card-bottom">
+        <span class="tag">Figma</span>
+        <div class="arrow-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 12L12 2M12 2H5M12 2v7"/>
+          </svg>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span class="mono">UX Portfolio © 2025</span>
+  <div class="dot"></div>
+  <span class="mono">Figma → Click to View</span>
+</footer>
+
+</body>
+</html>
